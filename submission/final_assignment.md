@@ -4,18 +4,30 @@
 **Candidate Name:** Rongali Megha Shyam  
 **College:** Gandhi Institute of Technology and Management (GITAM), Visakhapatnam  
 **Degree:** B.Tech in Computer Science and Engineering (Expected 2027, CGPA: 7.34)  
-**Roll Number:** `[ACTION REQUIRED: Insert Roll Number]`  
-**Submission Filename Required:** `<Name_of_Candidate>_<CollegeName>_<Roll_Number>.pdf`  
+**Roll Number:** `[ACTION REQUIRED: Insert GITAM Roll Number]`  
+**Required Submission Filename:** `<Name_of_Candidate>_<CollegeName>_<Roll_Number>.pdf`  
 **Email / Phone:** meghashyamrongali@gmail.com | +91-8309238769  
 **LinkedIn:** https://www.linkedin.com/in/meghashyamrongali  
-**GitHub:** https://github.com/rongalimeghashyam-cloud  
+**GitHub Profile:** https://github.com/rongalimeghashyam-cloud  
+**Assignment Repository:** https://github.com/rongalimeghashyam-cloud/frugal-testing-assignment-5 *(currently PRIVATE)*  
 
 ---
+
+## Verified Execution Snapshot
+
+| Module | Test Status | Key Measured Evidence |
+|---|---|---|
+| **Q1 — Canvas Stream & WS Jitter** | **8 / 8 PASSED** | `chain_duration_ms: 51.2 ms` (30–100 ms window), `drag_delta_x: 14.9`, `saw_gray: True`, RGB `[16, 185, 129]`, cap `8000 ms` |
+| **Q2 — HMAC-SHA512 Replay API** | **8 / 8 PASSED** | Replay in `8.08 ms` → HTTP `409` (`REPLAY_DETECTED_MAC`), `update_count: 1` |
+| **Q3 — Closed Shadow DOM & A11y** | **4 / 4 PASSED** | `shadowRoot === null` verified, CDP AXTree button + `aria-live` (`polite`/`assertive`), keyboard `Tab → Enter` auth |
+| **Section B (Q4–Q20)** | **17 / 17 COMPLETE** | All descriptive prose strictly **≤ 150 words**; Q13 JSON schema valid; compulsory Q19 included |
+| **Q21 Technical Article (Topic B)** | **COMPLETE** | 1,356 raw / 1,283 prose words (target 750–1500), 14 sections, valid MCP JSON schema |
+| **Q22 / Q23 / Drive Videos** | **PARTIAL / MANUAL** | Scripts & checklists ready; personal confirmations, screenshots & recordings pending user action |
 
 ## Table of Contents
 
 1. Section 0: Pre-Evaluation Disclosures & Alignment (Mandatory)
-2. Section A: Practical Anti-AI Engineering & Automation (Q1, Q2, Q3)
+2. Section A: Practical Anti-AI Engineering & Automation (Q1, Q2, Q3 + Live Screenshots)
 3. Section B: Core Competencies, AI Reasoning & Scenarios (Q4–Q20)
 4. Behavioral & Fit Evaluation (Situations A–D)
 5. Q21: Professional Technical Article (Topic B)
@@ -27,7 +39,7 @@
 
 ## Section 0: Pre-Evaluation Disclosures & Alignment
 
-> **Mandatory Gate:** Per PDF page 3, the assignment will not be evaluated unless all 6 questions below are explicitly answered. Items 1–4 require personal confirmation before final submission.
+> **Mandatory Gate:** Per PDF page 3, the assignment will not be evaluated unless all 6 questions below are explicitly answered. Items 1–4 require your personal confirmation before final submission.
 
 1. **Please confirm your consent to sign a bond for 30 months (including a 12-month internship).**  
    `[ACTION REQUIRED: Confirm YES / NO personally before submitting]`
@@ -51,34 +63,31 @@
 
 **Folder Contents:** Complete raw source code scripts for Q1 (`drive_packages/Q1_Canvas_Automation/`) and a single, sequentially combined workflow video showing (1) Output Window, (2) Source Code, and (3) GenAI Usage & Prompt History.
 
-**Implementation Highlights (15 points):**
-- Custom HTML5 Canvas streaming testbed (`q1_canvas_automation/frontend/`) driven by a live Python `websockets` server (`ws://127.0.0.1:8765`).
-- Playwright WebSocket interception via `page.route_web_socket()` (explicitly noting that HTTP `page.route()` does not intercept established WebSocket frames) injecting a dynamically scaling Fibonacci delay model (`1000 ms × fib(n)`, capped at `8000 ms`).
-- Pure `requestAnimationFrame` RGBA pixel-state monitor (`pixel_monitor.js`) detecting gray loading (`rgb(110,114,122)`) to active emerald (`rgb(16,185,129)`) transitions with **zero** fixed sleeps, visibility polls, or bounding-box state checks.
-- DPR, viewport-scale, canvas-offset, and drift-aware coordinate calculation engine (`coords.py`).
-- Race-chain execution (`Hover → Drag 15px X-axis → Click`) guarded by a stale-frame circuit breaker (`breaker.py`).
-- Structured frontend Error Boundary rejecting scientific-notation (`"1e+7"`) and fractional (`"99.1234"`, `42.75`) state payloads without corrupting integer UI state.
+- **Measured Test Evidence:** `8/8 passed` | `chain_duration_ms: 51.2 ms` | `drag_delta_x: 14.9 px` | `clicked_count: 1` | `nominal_delays_ms: [1000, 1000, 2000, 3000, 5000, 8000, 8000, 8000]` (capped at `8000 ms`).
+- **Engineering Note:** Uses Playwright `page.route_web_socket()` (not HTTP `page.route()`, which cannot intercept established WS frames) + atomic in-page `requestAnimationFrame`-paced `PointerEvent` dispatch to avoid ~115–148 ms of Python→CDP IPC latency.
+
+![Q1 Minimal Canvas Stream UI — Active & Clicked State](q1_canvas_automation/reports/q1_canvas_active.png)
+
+![Q1 Frontend State Error Boundary — Rejected Scientific & Fractional Payloads](q1_canvas_automation/reports/q1_error_boundary.png)
 
 ### Q2. Cryptographic Replay Testing, Stateful Nonces & Hash-Chain API Chaining
 **Google Drive Folder Link:** `[Insert your specific Q2 Drive link here — set to "Anyone with the link can view"]`
 
 **Folder Contents:** Complete raw source code scripts for Q2 (`drive_packages/Q2_Cryptographic_API/`) and a single, sequentially combined workflow video showing all 3 mandatory checkpoints.
 
-**Implementation Highlights (4 points):**
-- Local FastAPI mock payment gateway (`q2_crypto_replay/`) with zero hardcoded transaction IDs, timestamps, nonces, or signatures.
-- `POST /api/v1/transactions` returns dynamic `X-Transaction-Id`, `X-Challenge-Nonce`, `X-Server-Timestamp` (localized microsecond ISO-8601), `X-Salt-Sequence`, and initial SHA-256 `X-Chain-Hash`.
-- Dynamic **HMAC-SHA512** signing (`X-Frugal-Mac`) over canonical payload `{METHOD}\n{PATH}\n{TX_ID}\n{NONCE}\n{TIMESTAMP_US}\n{SALT_SEQ}\n{SHA256(RAW_BODY)}`.
-- Stateful thread-safe nonce manager rejects identical replays within 150 ms using **HTTP 409 Conflict**; tampered payloads, timestamps, nonces, and signatures rejected (`401`/`403`).
-- Critical alert logger (`HIGH_RISK_DATA_MUTATION_VULNERABILITY`) verified against a deliberately unprotected test route.
+- Dynamic FastAPI mock payment gateway with zero hardcoded IDs, timestamps, nonces, or signatures.
+- Canonical HMAC-SHA512 (`X-Frugal-Mac`) signing over `{METHOD}\n{PATH}\n{TX_ID}\n{NONCE}\n{TIMESTAMP_US}\n{SALT_SEQ}\n{SHA256(RAW_BODY)}`.
+- **Measured Test Evidence:** `8/8 passed` | Transaction `TXN-214022201C174C15` | Replay after `8.08 ms` rejected with **HTTP `409`** (`REPLAY_DETECTED_MAC`) | `update_count: 1` | CRITICAL alert verified on vulnerable test route.
 
 ### Q3. Sealed Closed-Boundary Shadow DOM Pathfinding & Accessibility Tree Refactoring
 **Google Drive Folder Link:** `[Insert your specific Q3 Drive link here — set to "Anyone with the link can view"]`
 
 **Folder Contents:** Complete engineering artifacts/scripts for Q3 (`drive_packages/Q3_Shadow_DOM/`) and a single, sequentially combined workflow video showing all 3 mandatory checkpoints.
 
-**Implementation Highlights (1 point):**
-- Exact Assignment 5 nested hierarchy (`enterprise-portal` open → `payment-terminal` **closed** with reload-regenerated obfuscated class → `security-sandbox` open → `button.trigger-finalize`).
-- Honest engineering treatment: `element.shadowRoot` returns `null` for `mode: "closed"` roots; legitimate alternatives implemented include CDP `Accessibility.getFullAXTree` role/live-region inspection, keyboard navigation (`Tab` → `Enter`), and opt-in creation-time `attachShadow` instrumentation (`?enableTestHook=1`).
+- Exact nested hierarchy (`enterprise-portal` open → `payment-terminal` **closed** with reload-regenerated class → `security-sandbox` open → `button.trigger-finalize`).
+- Honest encapsulation finding: external `element.shadowRoot` returns `null` for `mode: "closed"` roots. Validated alternatives: CDP `Accessibility.getFullAXTree`, `aria-live` verification, keyboard `Tab → Enter`, and opt-in build hook (`?enableTestHook=1`).
+
+![Q3 Minimal Enterprise Payment Gateway — Closed Shadow DOM Authorized via Accessibility/Keyboard](q3_shadow_dom/reports/q3_shadow_authorized.png)
 
 ### Q3 — Expert Accessibility-Tree System Prompt
 
@@ -664,13 +673,28 @@ Autonomous developer agents are transformative only when their blast radius is s
 
 ## Final Submission Compliance Checklist
 
-- [ ] Section 0 items 1–4 personally confirmed (bond, stipend/CTC, Hyderabad relocation).
-- [ ] Section 0 items 5–6 reviewed in your own voice.
-- [ ] Q1, Q2, and Q3 Drive folders uploaded separately with **"Anyone with the link can view"**.
-- [ ] All 3 workflow videos recorded sequentially (Output Window + Source Code + GenAI Prompt History) and added to their respective Drive folders.
-- [ ] Three live Drive URLs pasted into Section A above.
-- [ ] Roll number inserted and final PDF renamed to `<Name_of_Candidate>_<CollegeName>_<Roll_Number>.pdf`.
-- [ ] Q22 hosted Resume PDF link, LeetCode/HackerRank (if applicable), and verified public project URLs updated.
-- [ ] Q22 genuine social engagement screenshots captured for all 9 channels and attached.
-- [ ] Q23 2–3 minute Video CV recorded, uploaded to Google Drive (public view), and live URL pasted.
-- [ ] All links tested in an incognito browser tab prior to final delivery to the placement cell officer.
+# Master Submission Checklist — Frugal Testing Assignment 5
+
+## Pre-Submission Mandatory Gates
+- [ ] **PDF Naming Format:** Rename `submission/final_assignment.pdf` to `<Name_of_Candidate>_<CollegeName>_<Roll_Number>.pdf` (example: `Rongali_Megha_Shyam_GITAM_<RollNumber>.pdf`).
+- [ ] **Section 0 Answers:** Complete items 1–4 personally (bond, comfort confirmation, stipend/CTC details, Hyderabad relocation) and review items 5–6.
+- [ ] **Section A Drive Folders (3 Separate Links, Unrestricted "Anyone with the link can view"):**
+  - [ ] Upload `drive_packages/Q1_Canvas_Automation/` + Q1 workflow video → paste link in Section A Q1.
+  - [ ] Upload `drive_packages/Q2_Cryptographic_API/` + Q2 workflow video → paste link in Section A Q2.
+  - [ ] Upload `drive_packages/Q3_Shadow_DOM/` + Q3 workflow video → paste link in Section A Q3.
+- [ ] **Each Workflow Video Shows All 3 Mandatory Checkpoints:**
+  - [ ] Checkpoint 1: Output Window (running tests / terminal logs / passing results)
+  - [ ] Checkpoint 2: Source Code (IDE walkthrough of directory & scripts)
+  - [ ] Checkpoint 3: GenAI Usage & Prompt History (actual AI chat window showing prompts & debugging)
+- [ ] **Q22 Portfolio & Social Proofs:**
+  - [ ] Hosted Resume PDF link added
+  - [ ] LeetCode / HackerRank profile links added (if applicable)
+  - [ ] Public project repo links verified
+  - [ ] Genuine follow/engagement screenshots saved for all 9 channels & embedded in final PDF
+- [ ] **Q23 Video CV:**
+  - [ ] 2–3 minute video recorded covering all 4 mandatory prompts
+  - [ ] Uploaded to Google Drive ("Anyone with the link can view")
+  - [ ] Live URL pasted under Q23 in the final PDF
+- [ ] **Final Verification:** Open every single Google Drive link in an incognito browser tab to confirm zero permission blocks.
+
+
