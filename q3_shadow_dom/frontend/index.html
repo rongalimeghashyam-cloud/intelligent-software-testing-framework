@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Q3 — Shadow DOM Boundary</title>
+  <style>
+    :root {
+      --bg: #070a0f;
+      --surface: rgba(15, 23, 36, 0.72);
+      --border: rgba(148, 163, 184, 0.14);
+      --text: #f1f5f9;
+      --muted: #7c8ca3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+      background:
+        radial-gradient(820px 420px at 50% -10%, rgba(56, 189, 248, 0.12), transparent 60%),
+        radial-gradient(600px 320px at 85% 100%, rgba(16, 185, 129, 0.08), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 24px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .shell {
+      width: 100%;
+      max-width: 600px;
+    }
+    .header {
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 0.66rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 12px;
+    }
+    .header h1 {
+      font-size: 1.45rem;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      margin: 0 0 6px 0;
+      color: #f8fafc;
+    }
+    .meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .footer-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      backdrop-filter: blur(10px);
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.72rem;
+      color: #94a3b8;
+    }
+    .status-text { color: #34d399; font-weight: 600; }
+    .debug-chip {
+      color: #7c8ca3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="header">
+      <span class="pill">Open → Closed → Open Shadow DOM</span>
+      <h1>Enterprise Payment Gateway</h1>
+      <div class="meta">Accessibility-verified interaction across a sealed shadow boundary</div>
+    </div>
+
+    <!-- Exact hierarchy specified in Assignment 5 PDF (page 7) -->
+    <enterprise-portal id="root-gateway"></enterprise-portal>
+
+    <div class="footer-meta">
+      <div role="status" aria-live="polite" id="ledger-status" class="status-text">
+        Ledger Status: awaiting authorization
+      </div>
+      <div id="obfuscation-debug" class="debug-chip"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const params = new URLSearchParams(window.location.search);
+      const enableTestHook = params.get("enableTestHook") === "1";
+
+      const shadowRegistry = new WeakMap();
+      if (enableTestHook) {
+        const originalAttach = Element.prototype.attachShadow;
+        Element.prototype.attachShadow = function (init) {
+          const root = originalAttach.call(this, init);
+          shadowRegistry.set(this, root);
+          return root;
+        };
+        window.__qaShadowRegistry = shadowRegistry;
+      }
+
+      function randomObfuscatedClass() {
+        const ver = Math.floor(Math.random() * 90) + 10;
+        const hex = Math.random().toString(36).slice(2, 6);
+        return `obfuscated_v${ver}_${hex}`;
+      }
+
+      class SecuritySandbox extends HTMLElement {
+        connectedCallback() {
+          const openRoot = this.attachShadow({ mode: "open" });
+          const wrapper = document.createElement("div");
+          wrapper.setAttribute("role", "group");
+          wrapper.setAttribute("aria-label", "Security sandbox authorization controls");
+          wrapper.style.cssText =
+            "display:flex;flex-direction:column;align-items:center;gap:14px;padding:28px 24px;" +
+            "background:rgba(7,10,15,0.68);border:1px solid rgba(148,163,184,0.12);border-radius:14px;";
+
+          const btn = document.createElement("button");
+          btn.className = "trigger-finalize";
+          btn.type = "button";
+          btn.setAttribute("data-qa-state", "unlocked-token");
+          btn.setAttribute("aria-label", "Authorize Ledger Funds");
+          btn.setAttribute("aria-keyshortcuts", "Enter");
+          btn.textContent = "Authorize Ledger Funds";
+          btn.style.cssText =
+            "background:linear-gradient(135deg,#10b981,#059669);color:#022c22;font-weight:600;" +
+            "font-family:Inter,'Segoe UI',system-ui,sans-serif;letter-spacing:-0.01em;" +
+            "border:none;border-radius:10px;padding:12px 26px;cursor:pointer;font-size:0.9rem;" +
+            "box-shadow:0 10px 28px rgba(16,185,129,0.28);";
+
+          const alertRegion = document.createElement("div");
+          alertRegion.setAttribute("role", "alert");
+          alertRegion.setAttribute("aria-live", "assertive");
+          alertRegion.style.cssText =
+            "font-family:ui-monospace,Consolas,monospace;font-size:0.72rem;color:#6ee7b7;letter-spacing:0.02em;";
+          alertRegion.textContent = "unlocked-token";
+
+          btn.addEventListener("click", () => {
+            window.__q3AuthorizedCount = (window.__q3AuthorizedCount || 0) + 1;
+            const msg = `Ledger Status: AUTHORIZED (count=${window.__q3AuthorizedCount})`;
+            document.getElementById("ledger-status").textContent = msg;
+            alertRegion.textContent = "Funds authorized";
+            btn.setAttribute("data-qa-state", "authorized");
+          });
+
+          wrapper.appendChild(btn);
+          wrapper.appendChild(alertRegion);
+          openRoot.appendChild(wrapper);
+        }
+      }
+
+      class PaymentTerminal extends HTMLElement {
+        connectedCallback() {
+          const closedRoot = this.attachShadow({ mode: "closed" });
+          const panel = document.createElement("section");
+          panel.setAttribute("role", "region");
+          panel.setAttribute("aria-label", "Payment terminal");
+          panel.style.cssText =
+            "padding:22px;background:rgba(15,23,36,0.78);border:1px solid rgba(56,189,248,0.22);" +
+            "border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,0.45);backdrop-filter:blur(14px);";
+
+          const title = document.createElement("h2");
+          title.textContent = "Sealed Terminal";
+          title.style.cssText =
+            "margin:0 0 14px 2px;font-size:0.72rem;font-weight:600;text-transform:uppercase;" +
+            "letter-spacing:0.12em;color:#7dd3fc;";
+
+          const sandbox = document.createElement("security-sandbox");
+          sandbox.id = "iframe-sandbox-wrapper";
+
+          panel.appendChild(title);
+          panel.appendChild(sandbox);
+          closedRoot.appendChild(panel);
+        }
+      }
+
+      class EnterprisePortal extends HTMLElement {
+        connectedCallback() {
+          const openRoot = this.attachShadow({ mode: "open" });
+          const terminal = document.createElement("payment-terminal");
+          const generatedClass = randomObfuscatedClass();
+          terminal.className = generatedClass;
+          terminal.setAttribute("role", "application");
+          terminal.setAttribute("aria-label", "Enterprise payment gateway terminal");
+
+          openRoot.appendChild(terminal);
+          window.__q3ObfuscatedClass = generatedClass;
+          document.getElementById("obfuscation-debug").textContent = generatedClass;
+        }
+      }
+
+      window.__q3AuthorizedCount = 0;
+      customElements.define("security-sandbox", SecuritySandbox);
+      customElements.define("payment-terminal", PaymentTerminal);
+      customElements.define("enterprise-portal", EnterprisePortal);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "transaction_id": "TXN-220335E272624773",
+  "first_status": 200,
+  "replay_status": 409,
+  "replay_error_code": "REPLAY_DETECTED_MAC",
+  "replay_interval_ms": 13.24,
+  "update_count": 1,
+  "mac_prefix": "8cc99757b319367dd46c2876"
+}

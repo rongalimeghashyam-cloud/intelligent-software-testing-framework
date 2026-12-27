@@ -1,0 +1,28 @@
+{
+  "ax_buttons_found": [
+    {
+      "nodeId": "21",
+      "role": "button",
+      "name": "Authorize Ledger Funds",
+      "properties": {
+        "invalid": "false",
+        "focusable": true,
+        "keyshortcuts": "Enter"
+      }
+    }
+  ],
+  "ax_live_regions": [
+    {
+      "role": "status",
+      "live": "polite",
+      "name": ""
+    },
+    {
+      "role": "alert",
+      "live": "assertive",
+      "name": ""
+    }
+  ],
+  "authorized_count": 1,
+  "status_region": "Ledger Status: AUTHORIZED (count=1)"
+}

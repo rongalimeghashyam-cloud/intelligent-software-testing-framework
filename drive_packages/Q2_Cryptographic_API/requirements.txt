@@ -1,0 +1,16 @@
+# Pinned dependencies for Frugal Testing Assignment 5
+# Target: Python 3.11+ on Windows 11 (lightweight, zero cloud deps)
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+websockets==14.1
+pydantic==2.10.4
+httpx==0.28.1
+requests==2.32.3
+playwright==1.49.1
+pytest==8.3.4
+pytest-asyncio==0.25.0
+pytest-html==4.1.1
+reportlab==4.2.5
+markdown==3.7
+python-dotenv==1.0.1
+

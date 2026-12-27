@@ -1,0 +1,23 @@
+{
+  "transition_frames": 4,
+  "saw_gray": true,
+  "pixel_rgb": [
+    16,
+    185,
+    129
+  ],
+  "intercepted_frames": 8,
+  "nominal_delays_ms": [
+    1000,
+    1000,
+    2000,
+    3000,
+    5000,
+    8000,
+    8000,
+    8000
+  ],
+  "chain_duration_ms": 51.2,
+  "drag_delta_x": 14.9,
+  "clicked_count": 1
+}
